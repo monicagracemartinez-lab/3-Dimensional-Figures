@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>3D Solid Figures for Kids</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Comic Sans MS, Arial;
+      background: linear-gradient(to bottom, #aee1ff, #ffffff);
+    }
+    #title {
+      position: absolute;
+      top: 10px;
+      width: 100%;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #ff4081;
+      text-shadow: 2px 2px white;
+    }
+    #instructions {
+      position: absolute;
+      top: 60px;
+      width: 100%;
+      text-align: center;
+      font-size: 16px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+<div id="title">🌟 Explore 3D Solid Figures 🌟</div>
+<div id="instructions">Click and drag each shape to rotate it in 3D. Count faces, edges, and vertices!</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// Scene & Camera
+let scene = new THREE.Scene();
+scene.background = new THREE.Color(0xaee1ff);
+
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.set(0, 8, 20);
+
+// Renderer
+let renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Lights
+let light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(10, 15, 10);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+
+// Materials
+function createMaterial(color){
+  return new THREE.MeshStandardMaterial({color: color, roughness: 0.4, metalness: 0.1});
+}
+
+// Create shapes
+let shapes = [];
+
+function addShape(geometry, color, x, y){
+  let mesh = new THREE.Mesh(geometry, createMaterial(color));
+  mesh.position.set(x, y, 0);
+  mesh.userData = {rotationX:0, rotationY:0}; // store rotation
+  scene.add(mesh);
+  shapes.push(mesh);
+}
+
+// Cube
+addShape(new THREE.BoxGeometry(2,2,2), 0xff6f61, -6,2);
+// Rectangular Prism
+addShape(new THREE.BoxGeometry(3,2,1.5), 0xffc107, -2,2);
+// Sphere
+addShape(new THREE.SphereGeometry(1.5,32,32), 0x4caf50, 2,2);
+// Cylinder
+addShape(new THREE.CylinderGeometry(1.2,1.2,3,32), 0x2196f3, 6,2);
+// Cone
+addShape(new THREE.ConeGeometry(1.5,3,32), 0x9c27b0, -3,-3);
+// Pyramid
+addShape(new THREE.ConeGeometry(1.5,3,4), 0xff9800, 3,-3);
+
+// Raycaster for detecting clicks
+let raycaster = new THREE.Raycaster();
+let mouse = new THREE.Vector2();
+let selected = null;
+let prevMouse = {x:0, y:0};
+let isDragging = false;
+
+// Mouse down
+function onMouseDown(event){
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+  let intersects = raycaster.intersectObjects(shapes);
+  if(intersects.length > 0){
+    selected = intersects[0].object;
+    isDragging = true;
+    prevMouse.x = event.clientX;
+    prevMouse.y = event.clientY;
+  }
+}
+
+// Mouse move
+function onMouseMove(event){
+  if(isDragging && selected){
+    let deltaX = event.clientX - prevMouse.x;
+    let deltaY = event.clientY - prevMouse.y;
+    selected.rotation.y += deltaX * 0.01;
+    selected.rotation.x += deltaY * 0.01;
+    prevMouse.x = event.clientX;
+    prevMouse.y = event.clientY;
+  }
+}
+
+// Mouse up
+function onMouseUp(event){
+  isDragging = false;
+  selected = null;
+}
+
+window.addEventListener('mousedown', onMouseDown, false);
+window.addEventListener('mousemove', onMouseMove, false);
+window.addEventListener('mouseup', onMouseUp, false);
+
+// Animate
+function animate(){
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// Resize
+window.addEventListener('resize', function(){
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
